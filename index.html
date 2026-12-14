@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exit Reality Simulator — Can you actually get out?</title>
+<style>
+*{box-sizing:border-box}
+:root{--cg:#8dc63f;--cg-bright:#a6e34d;--sol-g:#14f195;--sol-p:#9945ff;--ink:#070d1f;--panel:rgba(20,34,66,.72);--line:#33508f;--txt:#f2f6ff;--mut:#b4c6e6;--gold:#ffd166;--red:#ff8fa3}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--txt);background:
+ radial-gradient(900px 520px at 8% -6%,rgba(141,198,63,.34),transparent 60%),
+ radial-gradient(900px 560px at 96% -8%,rgba(153,69,255,.36),transparent 60%),
+ radial-gradient(1100px 700px at 50% 115%,rgba(20,241,149,.16),transparent 60%),
+ linear-gradient(180deg,#070d1f,#0a1430 55%,#070d1f);min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:22px 20px 64px}
+header.bar{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+ background:rgba(13,20,46,.92);border:1px solid #46619b;border-radius:18px;padding:12px 18px;
+ box-shadow:0 18px 44px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:21px;letter-spacing:.2px}
+.solmark{display:flex;flex-direction:column;gap:3px}
+.solmark i{display:block;width:34px;height:7px;border-radius:3px;transform:skewX(-24deg)}
+.solmark i:nth-child(1){background:linear-gradient(90deg,var(--sol-p),#7b61ff)}
+.solmark i:nth-child(2){background:linear-gradient(90deg,#7b61ff,#19c8b9)}
+.solmark i:nth-child(3){background:linear-gradient(90deg,#19c8b9,var(--sol-g))}
+.cg-badge{margin-left:auto;display:flex;align-items:center;gap:12px;background:#182c1e;border:2px solid var(--cg);
+ border-radius:999px;padding:8px 18px;box-shadow:0 6px 20px rgba(141,198,63,.25);
+ color:#c9f29b;font-size:15px;font-weight:800;white-space:nowrap;text-decoration:none;transition:filter .15s,transform .12s}
+.cg-badge:hover{filter:brightness(1.15)} .cg-badge:active{transform:scale(.98)}
+.cg-badge:focus-visible{outline:3px solid var(--cg-bright);outline-offset:3px}
+.cg-badge img{height:32px;width:auto;display:block}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--mut);font-weight:700;font-size:14px;background:rgba(13,24,48,.7)}
+h1{font-size:64px;line-height:1.02;margin:38px 0 10px;letter-spacing:-.5px}
+h1 .grad{background:linear-gradient(92deg,var(--sol-p),#19c8b9 55%,var(--sol-g));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:21px;color:var(--mut);max-width:840px;line-height:1.5;margin:0}
+.lede b{color:var(--txt)}
+.panel{background:var(--panel);border:1px solid #2c4478;border-radius:22px;padding:22px;margin-top:22px;
+ box-shadow:0 22px 50px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.slot label{font-weight:900;font-size:19px}
+.slot .step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:15px;margin-right:8px;color:#0b1a05;background:var(--cg)}
+.slot.b .step{background:var(--sol-p);color:#fff}
+.slot .hint{color:var(--mut);font-size:15px;line-height:1.5;margin:8px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:200px;background:#0d1830;color:#fff;border:2px solid var(--line);border-radius:14px;padding:15px;font-size:17px;transition:border-color .18s,box-shadow .18s}
+input[type=text]:focus{outline:none;border-color:var(--cg);box-shadow:0 0 0 4px rgba(141,198,63,.22)}
+button{border:0;padding:14px 22px;border-radius:14px;cursor:pointer;font-weight:900;font-size:16px;transition:transform .12s,filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button.search-a{background:linear-gradient(180deg,var(--cg-bright),var(--cg));color:#12260a;box-shadow:0 10px 24px rgba(141,198,63,.35)}
+button.search-b{background:linear-gradient(180deg,#b06bff,var(--sol-p));color:#fff;box-shadow:0 10px 24px rgba(153,69,255,.35)}
+button.ghost{background:#1b2c55;color:#fff;border:1px solid var(--line);padding:7px 13px;font-size:13px}
+button.copy{background:rgba(141,198,63,.16);color:#c9f29b;border:1px solid var(--cg);padding:6px 12px;font-size:13px;border-radius:999px}
+button.copy.done{background:var(--cg);color:#12260a}
+.results{margin-top:12px;display:grid;gap:9px}
+.result{display:flex;gap:10px;align-items:center;background:#12203f;border:1px solid #2a3f6e;border-radius:16px;padding:13px 15px;transition:border-color .15s,transform .15s}
+.result:hover{border-color:var(--cg);transform:translateY(-1px)}
+.result .main{flex:1;text-align:left;background:none;color:var(--txt);padding:0;font-weight:400}
+.result b{font-size:18px}.result .addr{color:var(--mut);font-size:12.5px;word-break:break-all;font-family:ui-monospace,monospace}
+.result .res{color:var(--sol-g);font-weight:900;white-space:nowrap;text-align:right}
+.result .res small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.picked{margin-top:12px;background:linear-gradient(160deg,rgba(24,60,34,.9),rgba(10,42,28,.9));border:1px solid #2e7d4f;border-radius:16px;padding:15px;display:none}
+.picked .addr{color:#9fd8bb;font-size:12.5px;word-break:break-all;font-family:ui-monospace,monospace}
+.empty{border:2px dashed #3a548c;border-radius:22px;padding:46px 24px;text-align:center;color:var(--mut);margin-top:22px;font-size:19px;line-height:1.55;background:rgba(10,18,40,.45)}
+.empty b{color:var(--txt);font-size:26px}
+input[type=range]{width:100%;accent-color:var(--cg);height:38px;cursor:pointer}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.tcard{position:relative;overflow:hidden;background:linear-gradient(165deg,#1a2c58,#0c1730 70%);border:1px solid #35528f;border-radius:22px;padding:24px;
+ box-shadow:0 26px 56px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .18s}
+.tcard:hover{transform:translateY(-2px)}
+.tcard::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--cg),var(--sol-g))}
+.tcard.b::before{background:linear-gradient(90deg,var(--sol-p),#19c8b9)}
+.tcard h3{margin:2px 0 4px;font-size:29px}
+.tcard .addr{color:var(--mut);font-size:12.5px;word-break:break-all;font-family:ui-monospace,monospace}
+.addrrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.metric{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #22355f;font-size:17px;color:var(--mut)}
+.metric b{font-size:21px;color:var(--txt);text-align:right}
+.metric .sub{display:block;font-size:13px;color:#8fa8d4}
+.costbar{height:18px;background:#1b2c55;border-radius:999px;overflow:hidden;margin:16px 0 7px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.costbar i{display:block;height:100%;border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+.verdict{font-size:20px;font-weight:900;padding:15px 17px;border-radius:15px;margin-top:14px;line-height:1.4}
+.verdict.ok{background:linear-gradient(160deg,#17452a,#0f3520);color:#9df0b6;border:1px solid #2e7d4f}
+.verdict.warn{background:#3d2c08;color:var(--gold);border:1px solid #8a6a1c}
+.verdict.bad{background:linear-gradient(160deg,#4a1420,#360e18);color:#ffb3c0;border:1px solid #8c2b3e}
+.winner{margin-top:18px;background:linear-gradient(92deg,rgba(141,198,63,.20),rgba(153,69,255,.20));border:1px solid #46619b;border-radius:17px;padding:17px 21px;font-size:19px;font-weight:800;line-height:1.5;display:none}
+.sizeRow{display:flex;gap:13px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.usdBox{display:flex;align-items:center;gap:6px;background:#0d1830;border:2px solid var(--line);border-radius:14px;padding:6px 15px;font-size:20px;font-weight:900;color:var(--cg-bright);transition:border-color .18s,box-shadow .18s}
+.usdBox:focus-within{border-color:var(--cg);box-shadow:0 0 0 4px rgba(141,198,63,.22)}
+.usdBox input{background:transparent;border:0;color:#fff;font-size:20px;font-weight:900;width:150px;padding:8px 0}
+.usdBox input:focus{outline:none}
+.tokrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #22355f;font-size:17px;color:var(--mut);flex-wrap:wrap}
+.tokBox{display:flex;align-items:center;gap:8px;background:#0d1830;border:2px solid var(--line);border-radius:12px;padding:4px 13px;transition:border-color .18s,box-shadow .18s}
+.tokBox:focus-within{border-color:var(--cg);box-shadow:0 0 0 4px rgba(141,198,63,.22)}
+.tokBox input{background:transparent;border:0;color:#fff;font-size:18px;font-weight:900;width:185px;text-align:right;padding:7px 0}
+.tokBox input:focus{outline:none}
+.safe{font-size:17px;font-weight:800;padding:14px 17px;border-radius:15px;margin-top:13px;background:linear-gradient(160deg,#14315e,#10294d);color:#cfe2ff;line-height:1.5;border:1px solid #2c4d8f}
+.volflag{font-size:17px;font-weight:800;padding:14px 17px;border-radius:15px;margin-top:13px;background:#3d2c08;color:var(--gold);line-height:1.5;border:1px solid #8a6a1c}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #22355f;text-align:left}
+.muted{color:var(--mut);font-size:15px;line-height:1.6}svg{width:100%;height:auto}
+h2{margin:4px 0 12px;font-size:27px}
+footer{margin-top:26px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14.5px;line-height:1.55}
+footer .cg-badge{margin-left:0}
+@media(max-width:820px){.slots,.compare,.grid{grid-template-columns:1fr}h1{font-size:42px}.cg-badge{margin-left:0}}
+</style></head><body><div class="wrap">
+<header class="bar">
+ <div class="brand"><span class="solmark" aria-hidden="true"><i></i><i></i><i></i></span>Exit Reality Simulator</div>
+ <span class="chip">Solana · No wallet · No trading · No signals</span>
+ <a class="cg-badge" href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" aria-label="Data powered by CoinGecko"><span>Data powered by</span><img src="assets/coingecko-logo-white.svg" alt="CoinGecko"></a>
+</header>
+
+<h1>Can you actually <span class="grad">get out?</span></h1>
+<p class="lede">Buying a Solana token is easy — <b>selling it back is where the money leaks.</b>
+Search a token yourself, pick a size, and see what you would really get back from the same pool.
+Add a second token to compare both exits side by side.</p>
+
+<div class="panel"><div class="slots">
+<div class="slot a"><label><span class="step">1</span>Your token</label>
+<p class="hint">Type a token <b>name</b> — or paste its <b>contract address</b> — then press <b>Search</b> and pick the result. Always check the full address: names can be cloned.</p>
+<div class="row"><input id="qA" type="text" placeholder="Type token name or contract address…" autocomplete="off"><button class="search-a" onclick="search('A')">Search</button></div>
+<div class="results" id="resA"></div><div class="picked" id="pickA"></div></div>
+<div class="slot b"><label><span class="step">2</span>Compare with <span style="color:var(--mut)">(optional)</span></label>
+<p class="hint">Search a second token the same way — name or contract address — to see both exits at the same size, side by side.</p>
+<div class="row"><input id="qB" type="text" placeholder="Type token name or contract address…" autocomplete="off"><button class="search-b" onclick="search('B')">Search</button></div>
+<div class="results" id="resB"></div><div class="picked" id="pickB"></div></div>
+</div></div>
+
+<div class="empty" id="empty"><b>No token picked yet — nothing is preloaded</b><br>
+Search above and choose a token: your exit reality appears here, on this one page.<br>
+<span style="font-size:15px">Every result shows its full contract address and pool money, so clones are easy to spot.</span></div>
+
+<div id="sim" style="display:none">
+<div class="panel">
+<label style="font-weight:900;font-size:20px">How much would you put in? <span id="amtLabel" style="color:var(--cg-bright)"></span></label>
+<input id="amt" type="range" min="1" max="4" step="0.001" value="2" aria-label="Size in US dollars" oninput="sliderMoved()">
+<div class="row" style="justify-content:space-between"><span class="muted">$10</span><span class="muted">$100</span><span class="muted">$1,000</span><span class="muted">$10,000</span></div>
+<div class="sizeRow"><label class="usdBox">$ <input id="usdInput" type="text" inputmode="decimal" aria-label="Size in US dollars, typed" oninput="usdTyped()" onchange="render()"></label>
+<span class="muted">Type dollars here, drag the slider, or type a token amount on a card below — all three stay in sync. The slider covers $10–$10,000; typed amounts can go beyond it (try <b>100M</b>).</span></div>
+<div class="compare" id="compare"></div>
+<div class="winner" id="winner"></div>
+</div>
+<div class="grid"><div class="panel"><h2>Exit cost grows with size</h2><div id="chart"></div>
+<p class="muted">Each curve: buy that amount, then immediately sell it all back into the unchanged pool. Where a curve crosses the 2% line is that token's safe size — the pool telling you its real capacity.</p></div>
+<div class="panel"><h2>Pools behind the number</h2><div id="pools"></div>
+<p class="muted">Pool money is the reserve CoinGecko reports. ★ = deepest pool, used for every estimate. Live CoinGecko data at lookup time.</p></div></div>
+</div>
+
+<div class="panel"><h2>How this works — and its limits</h2>
+<p class="muted"><b>Model (open, simple):</b> the deepest pool's reserve is treated as a balanced constant-product pool, so about half the reserve is the money side (L = reserve ÷ 2). Buying $x receives spot value L·x/(L+x). Selling that position back into the unchanged pool returns L·v/(L+v). This is an estimate, not a quote.</p>
+<p class="muted"><b>Safe size &amp; volume:</b> round-trip cost in this model is 2x/(L+2x), so the largest size that keeps cost at 2% (or 5%) is solved exactly from the same formula — it is a property of pool depth, not a recommendation. Token amounts convert at the live CoinGecko spot price before pool impact, so tokens actually received are a little fewer (both numbers are on the card). If your size is bigger than everything traded in the last 24 hours (CoinGecko volume), the card warns you; if CoinGecko does not report volume, the card says <b>not reported</b> and no warning is invented.</p>
+<p class="muted"><b>Limits:</b> real pools may be concentrated-liquidity, routed across pools, or charge fees; other traders move the price; a token can also become unsellable for reasons this model cannot see (authority, honeypot, liquidity removal). Verdict labels (comfortable / careful / trapped) and their thresholds are ours, not CoinGecko fields. No price prediction, no signal, no advice. Always verify the token address — names can be cloned.</p></div>
+
+<footer>
+ <a class="cg-badge" href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" aria-label="Data powered by CoinGecko"><span>Data powered by</span><img src="assets/coingecko-logo-white.svg" alt="CoinGecko"></a>
+ <span>Live CoinGecko Onchain data, attributed wherever shown. Run the local server with your own CoinGecko key for live search (see README) — the key stays server-side, never in the browser. Exit Reality Simulator · Solana long-tail exit math, nothing more.</span>
+</footer>
+</div>
+<script>
+const picked={A:null,B:null};
+let amountUSD=100;
+const $=id=>document.getElementById(id);
+const money=v=>"$"+v.toLocaleString("en-US",{maximumFractionDigits:v<10?2:0});
+const moneyFine=v=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:v<1000?2:0,maximumFractionDigits:v<1000?2:0});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function simulate(reserve,x){const L=reserve/2;const spot=L*x/(L+x);const exit=L*spot/(L+spot);return{spot,exit,costPct:(1-exit/x)*100,impactPct:(1-spot/x)*100}}
+/* cost fraction = 2x/(L+2x) exactly in this model, so invert it for safe size */
+function safeSize(reserve,costPct){const p=costPct/100,L=reserve/2;return p*L/(2*(1-p))}
+function verdict(costPct){return costPct<2?"ok":costPct<10?"warn":"bad"}
+function fmtPrice(p){if(!(p>0))return"not reported";
+if(p>=1)return"$"+p.toLocaleString("en-US",{maximumFractionDigits:2});
+const dec=Math.min(12,Math.max(4,Math.ceil(-Math.log10(p))+2));
+return"$"+p.toFixed(dec).replace(/0+$/,"").replace(/\.$/,"")}
+function fmtTokens(v){if(!(v>0))return"0";
+const units=[[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];
+for(const[u,s]of units)if(v>=u)return(v/u).toPrecision(4).replace(/\.?0+$/,"")+s;
+if(v>=1)return v.toLocaleString("en-US",{maximumFractionDigits:4});
+return v.toPrecision(4).replace(/\.?0+$/,"")}
+function fmtTokenInput(v){if(!(v>0))return"";
+if(v>=1000)return Math.round(v).toLocaleString("en-US");
+if(v>=1)return String(Math.round(v*10000)/10000);
+return v.toPrecision(6).replace(/\.?0+$/,"")}
+function parseAmount(s){if(typeof s!=="string")return NaN;
+const m=s.trim().replace(/[$,\s]/g,"").match(/^([0-9]*\.?[0-9]+)([kKmMbBtT])?$/);if(!m)return NaN;
+const mult={k:1e3,m:1e6,b:1e9,t:1e12}[(m[2]||"").toLowerCase()]||1;
+return parseFloat(m[1])*mult}
+async function copyAddr(addr,btn){let ok=false;
+try{await navigator.clipboard.writeText(addr);ok=true}catch(e){
+const ta=document.createElement("textarea");ta.value=addr;document.body.appendChild(ta);
+ta.select();try{ok=document.execCommand("copy")}catch(e2){}ta.remove()}
+if(btn){const old=btn.textContent;btn.textContent=ok?"Copied ✓":"Copy failed — select it manually";
+btn.classList.toggle("done",ok);setTimeout(()=>{btn.textContent=old;btn.classList.remove("done")},1800)}}
+function sliderMoved(){amountUSD=Math.pow(10,parseFloat($("amt").value));render("slider")}
+let typeTimer=null;
+function usdTyped(){clearTimeout(typeTimer);typeTimer=setTimeout(()=>{const v=parseAmount($("usdInput").value);if(v>0){amountUSD=v;render("usd")}},350)}
+function tokenTyped(slot){const t=picked[slot];if(!t||!(t.price>0))return;
+clearTimeout(typeTimer);typeTimer=setTimeout(()=>{const el=$("tok"+slot);if(!el)return;
+const v=parseAmount(el.value);if(v>0){amountUSD=v*t.price;render("tok"+slot)}},350)}
+async function search(slot){const q=$("q"+slot).value.trim();if(!q)return;
+const box=$("res"+slot);box.innerHTML='<p class="muted">Searching CoinGecko…</p>';
+try{const r=await fetch("/api/search?q="+encodeURIComponent(q));const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+if(!d.results.length){box.innerHTML='<p class="muted">No Solana token found. Try the full contract address.</p>';return}
+box.innerHTML=d.results.map((t,i)=>'<div class="result"><button class="main" onclick="pick(\''+slot+'\','+i+')"><b>'+esc(t.name)+' ('+esc(t.symbol)+')</b><br><span class="addr">'+esc(t.address)+'</span></button>'
++'<span class="res">'+money(t.reserve)+'<small>pool money</small></span>'
++'<button class="copy" title="Copy contract address" onclick="copyAddr(\''+esc(t.address)+'\',this)">⧉ Copy</button></div>').join("");
+window["results"+slot]=d.results;}
+catch(e){box.innerHTML='<p class="muted">Search needs the local server with COINGECKO_API_KEY set (see README). '+esc(e.message)+'</p>'}}
+async function pick(slot,i){const t=window["results"+slot][i];const box=$("res"+slot);box.innerHTML='<p class="muted">Loading pools from CoinGecko…</p>';
+try{const r=await fetch("/api/token?q="+encodeURIComponent(t.address));const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+picked[slot]=d;box.innerHTML="";
+const p=$("pick"+slot);p.style.display="block";
+p.innerHTML="<b>✓ "+esc(d.name)+" ("+esc(d.symbol)+")</b> · price "+fmtPrice(d.price)
++(d.volume24!=null?" · traded last 24h "+money(d.volume24):" · 24h volume not reported")
++'<div class="addrrow" style="margin-top:7px"><span class="addr">'+esc(d.address)+'</span>'
++'<button class="copy" onclick="copyAddr(\''+esc(d.address)+'\',this)">⧉ Copy address</button>'
++'<button class="ghost" onclick="clearPick(\''+slot+'\')">change</button></div>';
+render();}
+catch(e){box.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+function clearPick(slot){picked[slot]=null;$("pick"+slot).style.display="none";$("q"+slot).value="";render()}
+function card(t,x,slot){const reserve=Math.max(...t.pools.map(p=>p[1]));const s=simulate(reserve,x);
+const cls=verdict(s.costPct);
+const verdictText=cls==="ok"?"✓ Comfortable exit — the pool can absorb this size."
+:cls==="warn"?"⚠ Careful — exiting already costs "+s.costPct.toFixed(1)+"%. Size down, or expect to pay to leave."
+:"⛔ Trapped size — you lose "+s.costPct.toFixed(1)+"% just getting out, even if the price never moves.";
+const hasPrice=t.price>0;
+const tokens=hasPrice?x/t.price:null;
+const safe2=safeSize(reserve,2),safe5=safeSize(reserve,5);
+const barColor=cls==="ok"?"linear-gradient(90deg,#8dc63f,#14f195)":cls==="warn"?"linear-gradient(90deg,#ffb454,#ffd166)":"linear-gradient(90deg,#ff5d73,#ff8fa3)";
+const tokRow=hasPrice
+?'<div class="tokrow"><span>Size in tokens<span class="sub" style="display:block;font-size:13px;color:#8fa8d4">at spot price '+fmtPrice(t.price)+' · type to resize</span></span>'
++'<span class="tokBox"><input id="tok'+slot+'" type="text" inputmode="decimal" aria-label="Size in '+esc(t.symbol)+' tokens" value="'+fmtTokenInput(tokens)+'" oninput="tokenTyped(\''+slot+'\')" onchange="render()"><b>'+esc(t.symbol)+'</b></span></div>'
++'<div class="metric"><span>What you actually receive<span class="sub">after pool impact — a little less than the spot amount</span></span><b>'+money(s.spot)+' ≈ '+fmtTokens(s.spot/t.price)+' '+esc(t.symbol)+'</b></div>'
+:'<div class="metric"><span>Size in tokens</span><b>price not reported</b></div>'
++'<div class="metric"><span>What you actually receive<span class="sub">after pool impact</span></span><b>'+money(s.spot)+'</b></div>';
+const volRow=t.volume24!=null
+?'<div class="metric"><span>Traded in last 24h <span class="sub">CoinGecko volume</span></span><b>'+money(t.volume24)+'</b></div>'
+:'<div class="metric"><span>Traded in last 24h</span><b>not reported</b></div>';
+const volFlag=(t.volume24!=null&&x>t.volume24)
+?'<div class="volflag">⚠ Bigger than a whole day of trading: '+esc(t.symbol)+' traded about '+money(t.volume24)
++' in the last 24 hours, and your size is '+money(x)+'. Getting out could be much harder than the pool math suggests.</div>':"";
+return{reserve,s,safe2,safe5,html:'<div class="tcard '+(slot==="B"?"b":"a")+'"><h3>'+esc(t.name)+' ('+esc(t.symbol)+')</h3>'
++'<div class="addrrow"><span class="addr">'+esc(t.address)+'</span><button class="copy" onclick="copyAddr(\''+esc(t.address)+'\',this)">⧉ Copy address</button></div>'
++'<div class="metric"><span>You put in</span><b>'+money(x)+'</b></div>'
++tokRow
++'<div class="metric"><span>Sell it all back now<span class="sub">into the same unchanged pool</span></span><b>'+money(s.exit)+'</b></div>'
++'<div class="metric"><span>You lose getting out<span class="sub">round-trip cost, price unchanged</span></span><b>'+money(x-s.exit)+' · '+s.costPct.toFixed(1)+'%</b></div>'
++volRow
++'<div class="costbar"><i style="width:'+Math.min(s.costPct,100)+'%;background:'+barColor+'"></i></div><span class="muted">exit-cost bar · deepest pool money '+money(reserve)+'</span>'
++'<div class="verdict '+cls+'">'+verdictText+'</div>'
++'<div class="safe">🛟 Safe size: you can trade up to about <b>'+moneyFine(safe2)+'</b>'
++(hasPrice?' (≈ '+fmtTokens(safe2/t.price)+' '+esc(t.symbol)+')':"")
++' before exit cost passes 2% — and up to about <b>'+moneyFine(safe5)+'</b> before it passes 5%.</div>'
++volFlag+'</div>'}}
+function render(source){const entries=[["A",picked.A],["B",picked.B]].filter(e=>e[1]);
+const tokens=entries.map(e=>e[1]);
+$("empty").style.display=tokens.length?"none":"block";
+$("sim").style.display=tokens.length?"block":"none";
+if(!tokens.length)return;
+const x=amountUSD;$("amtLabel").textContent=moneyFine(x);
+if(source!=="slider")$("amt").value=Math.min(4,Math.max(1,Math.log10(x)));
+if(source!=="usd")$("usdInput").value=x<1000?x.toFixed(2):Math.round(x).toLocaleString("en-US");
+let keep=null;
+if(source&&source.startsWith("tok")){const el=document.activeElement;
+if(el&&el.id===source)keep={id:el.id,value:el.value,start:el.selectionStart,end:el.selectionEnd}}
+const built=entries.map(e=>card(e[1],x,e[0]));
+$("compare").innerHTML=built.map(b=>b.html).join("");
+$("compare").style.gridTemplateColumns=tokens.length>1?"":"1fr";
+if(keep){const el=$(keep.id);if(el){el.value=keep.value;el.focus();
+try{el.setSelectionRange(keep.start,keep.end)}catch(e){}}}
+const w=$("winner");
+if(tokens.length>1){const[a,b]=built;const better=a.s.costPct<=b.s.costPct?0:1;const worse=1-better;
+w.style.display="block";
+w.textContent="At "+money(x)+", "+tokens[better].symbol+" is the cheaper exit: "+built[better].s.costPct.toFixed(1)+"% round-trip cost vs "+built[worse].s.costPct.toFixed(1)+"% for "+tokens[worse].symbol+" — you keep "+money(built[better].s.exit-built[worse].s.exit)+" more getting out. Safe sizes (2%): "+tokens[0].symbol+" "+moneyFine(built[0].safe2)+", "+tokens[1].symbol+" "+moneyFine(built[1].safe2)+"."}
+else w.style.display="none";
+$("pools").innerHTML=tokens.map((t,i)=>"<h3 style='color:"+(i?"#c99aff":"#a6e34d")+"'>"+esc(t.symbol)+"</h3><table>"
++t.pools.map(p=>"<tr><td>"+esc(p[0])+(p[1]===built[i].reserve?" ★":"")+"</td><td style='text-align:right'><b>"+money(p[1])+"</b></td></tr>").join("")+"</table>").join("");
+let paths="";
+const colors=["#a6e34d","#c99aff"];
+tokens.forEach((t,i)=>{let pts="";for(let j=0;j<=40;j++){const px=10*Math.pow(1000,j/40);const c=simulate(built[i].reserve,px).costPct;
+const X=56+j*14.6,Y=252-Math.min(c,60)/60*204;pts+=(j?"L":"M")+X.toFixed(1)+" "+Y.toFixed(1)+" "}
+paths+='<path d="'+pts+'" fill="none" stroke="'+colors[i]+'" stroke-width="4.5" stroke-linecap="round"/><text x="566" y="'+(64+i*26)+'" fill="'+colors[i]+'" font-weight="bold" font-size="17">'+esc(t.symbol)+'</text>'});
+const y2=252-2/60*204,y5=252-5/60*204;
+$("chart").innerHTML='<svg viewBox="0 0 680 292"><line x1="56" y1="252" x2="640" y2="252" stroke="#33508f" stroke-width="2"/><line x1="56" y1="48" x2="56" y2="252" stroke="#33508f" stroke-width="2"/>'
++'<line x1="56" y1="'+y2+'" x2="640" y2="'+y2+'" stroke="#14f195" stroke-dasharray="6 6" opacity="0.75"/><text x="62" y="'+(y2-7)+'" fill="#14f195" font-size="14" font-weight="bold">2% — safe-size line</text>'
++'<line x1="56" y1="'+y5+'" x2="640" y2="'+y5+'" stroke="#ffd166" stroke-dasharray="6 6" opacity="0.75"/><text x="62" y="'+(y5-7)+'" fill="#ffd166" font-size="14" font-weight="bold">5%</text>'
++paths+'<text x="56" y="278" fill="#b4c6e6" font-size="14">size $10</text><text x="330" y="278" fill="#b4c6e6" font-size="14">$316</text><text x="596" y="278" fill="#b4c6e6" font-size="14">$10k</text><text x="62" y="40" fill="#b4c6e6" font-size="14">round-trip cost % (cap 60)</text></svg>'}
+["A","B"].forEach(s=>$("q"+s).addEventListener("keydown",e=>{if(e.key==="Enter")search(s)}));
+</script></body></html>
